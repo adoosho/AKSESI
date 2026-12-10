@@ -256,8 +256,11 @@ class MainActivity : Activity() {
                 Log.w("AKSESI_VIDEO", "VIDEO_CACHE_FAILED zone=" + zone + " " + e.message)
                 runOnUiThread {
                     if (nativeVideoUrls[zone] == mediaUrl && nativeVideos[zone] === video) {
-                        video.setVideoURI(Uri.parse(mediaUrl))
-                        video.requestFocus()
+                        video.visibility = View.GONE
+                        webView.evaluateJavascript(
+                            "window.aksesiNativeVideoError && window.aksesiNativeVideoError($zone, 402)",
+                            null
+                        )
                     }
                 }
             } finally {
