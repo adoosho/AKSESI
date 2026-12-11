@@ -91,19 +91,19 @@ function loadLegacyVideo(video,ad,zoneState){
   }
  }
  if(video.addEventListener)video.addEventListener('loadedmetadata',applyDuration);
- function fallback(){if(!video.src||video.src!==url)video.src=url;try{video.play();}catch(e){}}
+ video.onerror=function(){
+  try{localStorage.setItem('aksesi_video_blocked_'+ad.id,String(Date.now()+1800000));}catch(e){}
+  try{video.pause();video.removeAttribute('src');video.style.display='none';}catch(e){}
+ };
+ // Play the original Storage URL directly so the browser can use its HTTP cache.
+ // The old XHR-to-Blob flow downloaded the complete MP4 on every playlist rotation.
  try{
-  var request=new XMLHttpRequest();request.open('GET',url,true);request.responseType='blob';
-  request.onload=function(){
-   if(request.status===402){try{localStorage.setItem('aksesi_video_blocked_'+ad.id,String(new Date().getTime()+1800000));}catch(e){}try{video.pause();video.removeAttribute('src');video.style.display='none';}catch(e){}return;}
-   if(request.status>=200&&request.status<300&&request.response){
-    var objectUrl=URL.createObjectURL(request.response);
-    if(zoneState&&zoneState.id===ad.id){zoneState.objectUrl=objectUrl;video.src=objectUrl;try{video.play();}catch(e){}}
-    else URL.revokeObjectURL(objectUrl);
-   }else fallback();
-  };
-  request.onerror=fallback;request.send();
- }catch(e){fallback();}
+  if(video.getAttribute('src')!==url)video.setAttribute('src',url);
+  video.preload='auto';
+  video.load();
+  var playResult=video.play();
+  if(playResult&&typeof playResult.catch==='function')playResult.catch(function(){});
+ }catch(e){}
 }
 function render(){var d=config&&config.devices?config.devices[code]:null;if(!d){if(wasPaired){safeRemove('sig_pcode');location.reload();return;}showPair(lastError?'Lidhja po provohet përsëri...':'Në pritje të lidhjes së sigurt...');return;}
  wasPaired=true;el('pair').style.display='none';el('zones').style.display='block';var r=Number(d.rot)||0;if(r!==rotation)setRotation(r);var l=LAY[d.layout]?d.layout:'full';if(l!==layout)buildZones(l);
