@@ -99,8 +99,8 @@ function loadLegacyVideo(video,ad,zoneState){
  // The old XHR-to-Blob flow downloaded the complete MP4 on every playlist rotation.
  try{
   if(video.getAttribute('src')!==url)video.setAttribute('src',url);
-  video.preload='auto';
-  video.load();
+  video.preload='metadata';
+  // Setting src starts loading; calling load() again restarts it and can duplicate range requests.
   var playResult=video.play();
   if(playResult&&typeof playResult.catch==='function')playResult.catch(function(){});
  }catch(e){}
